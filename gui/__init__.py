@@ -1,0 +1,2 @@
+"""Module d'interface graphique."""
+

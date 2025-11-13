@@ -1,0 +1,39 @@
+@startuml ArchitectureGenerale
+skinparam backgroundColor #FFFFFF
+skinparam componentStyle rectangle
+
+actor Utilisateur as User
+
+node "Application Desktop" {
+    component "main.py" as Main
+    component "GUI\n(tkinter)" as GUI
+    component "WebScraper" as Scraper
+    component "DatabaseManager" as DBMgr
+    component "Utils" as Utils
+}
+
+node "Internet" {
+    component "Sites Web cibles" as Websites
+}
+
+database "SQLite" as SQLite {
+    artifact "scraped_data.db" as DBFile
+}
+
+folder "Systeme de fichiers" {
+    artifact "data/images" as Images
+}
+
+User --> GUI : Saisie URL
+GUI --> Scraper : Configurations et declenchement
+Scraper --> Websites : Requetes HTTP
+Scraper --> GUI : Resultats formates
+Scraper --> DBMgr : Sauvegarde
+DBMgr --> SQLite : Lectures/Ecritures
+Scraper --> Images : Telechargement images
+Main --> GUI : Initialisation
+Main --> Scraper : Orchestration
+Utils --> Scraper : Validation URL
+GUI --> DBMgr : Consultation historique
+DBMgr --> GUI : Sessions
+@enduml

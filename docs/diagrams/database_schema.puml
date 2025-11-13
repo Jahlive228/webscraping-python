@@ -1,0 +1,45 @@
+@startuml SchemaBDD
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+
+entity "scraping_sessions" as Sessions {
+    *id : INTEGER <<PK>>
+    --
+    url : TEXT
+    timestamp : TEXT
+    status : TEXT
+    items_extracted : INTEGER
+}
+
+entity "text_data" as TextData {
+    *id : INTEGER <<PK>>
+    --
+    session_id : INTEGER <<FK>>
+    content : TEXT
+    selector : TEXT
+    timestamp : TEXT
+}
+
+entity "images" as Images {
+    *id : INTEGER <<PK>>
+    --
+    session_id : INTEGER <<FK>>
+    url : TEXT
+    local_path : TEXT
+    alt_text : TEXT
+    timestamp : TEXT
+}
+
+entity "structured_data" as StructuredData {
+    *id : INTEGER <<PK>>
+    --
+    session_id : INTEGER <<FK>>
+    data_type : TEXT
+    data_json : TEXT
+    timestamp : TEXT
+}
+
+Sessions ||--o{ TextData : "1..*"
+Sessions ||--o{ Images : "1..*"
+Sessions ||--o{ StructuredData : "1..*"
+@enduml

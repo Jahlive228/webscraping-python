@@ -1,0 +1,47 @@
+@startuml SequenceScraping
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+
+actor Utilisateur
+participant "MainWindow" as GUI
+participant "WebScraper" as Scraper
+participant "Requests/HTTP" as Requests
+participant "BeautifulSoup" as BS
+participant "DatabaseManager" as DBMgr
+participant "SQLite" as SQLite
+participant "Systeme fichiers" as FS
+
+Utilisateur -> GUI : Configure URL et options
+GUI -> Scraper : lancer_scraping(config)
+activate Scraper
+Scraper -> Requests : GET page
+Requests --> Scraper : HTML
+Scraper -> BS : parse(html)
+BS --> Scraper : soup
+
+Scraper -> Scraper : extract_text()
+Scraper -> Scraper : extract_images()
+Scraper -> Scraper : extract_structured()
+
+Scraper -> DBMgr : create_session(url)
+activate DBMgr
+DBMgr -> SQLite : INSERT session
+SQLite --> DBMgr : id session
+DBMgr --> Scraper : session_id
+
+Scraper -> DBMgr : add_text_data(...)
+Scraper -> DBMgr : add_image(...)
+Scraper -> DBMgr : add_structured_data(...)
+DBMgr -> SQLite : INSERT donnees
+SQLite --> DBMgr
+
+Scraper -> FS : enregistrer images (optionnel)
+Scraper -> DBMgr : update_session_status(completed)
+DBMgr -> SQLite : UPDATE session
+SQLite --> DBMgr
+Deactivate DBMgr
+
+Scraper --> GUI : resultats consolides
+deactivate Scraper
+GUI --> Utilisateur : Affichage des onglets
+@enduml
